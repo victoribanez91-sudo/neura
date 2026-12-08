@@ -21,7 +21,8 @@ _Última actualización: 2026-12-08 (sesión 1)_
   Windows en `https://github.com/victoribanez91-sudo/neura/releases` (versión «Neura v1.0»,
   compilados por GitHub).
 
-Queda lo que no se puede hacer desde este PC: probarla en un iPhone real.
+**Probada en un iPhone real por el usuario** (2026-12-08): se instala desde Safari, funciona
+sin conexión y el sonido va bien. Queda por probar ahí el traspaso por QR con la cámara.
 
 ## Estado del entorno (IMPORTANTE)
 
@@ -76,10 +77,10 @@ navegador, hay que darlo de baja antes de abrir ahí el servidor real de Vite.
 
 La versión 1.0 está cerrada y publicada. Lo que queda:
 
-1. **En un iPhone real**: abrir `https://victoribanez91-sudo.github.io/neura/` en Safari,
-   *Compartir → Añadir a pantalla de inicio*, y comprobar sin conexión, el audio (interruptor
-   de silencio, bloqueo de pantalla), las zonas seguras y el traspaso por QR con la cámara.
-   Medir los fotogramas por segundo.
+1. **En el iPhone**, lo que falta por comprobar (la instalación, el uso sin conexión y el
+   sonido ya los ha confirmado el usuario): el traspaso por QR con la cámara, el audio con la
+   pantalla bloqueada y los fotogramas por segundo. **En Android** (Chrome) no se ha probado
+   nada: el usuario quiere instalarla también en un móvil Android.
 2. Mantenimiento del flujo de GitHub Actions: las acciones que usa (`checkout@v4`,
    `setup-node@v4`, `upload-artifact@v4`, `download-artifact@v4` y
    `softprops/action-gh-release@v2`) funcionan, pero GitHub avisa de que están hechas para
@@ -319,10 +320,11 @@ de 50 niveles, zen y contrarreloj; tutorial interactivo; táctil y teclado.
 
 ## Errores conocidos / pendientes de verificar
 
-- **Nada probado en un iPhone real**: instalación desde Safari, audio (interruptor de
-  silencio, bloqueo de pantalla), zonas seguras, lectura de QR con la cámara y fotogramas por
-  segundo. Todo está escrito siguiendo la documentación y probado en Chromium a tamaño de
-  iPhone, pero Safari es otro motor.
+- **En un iPhone real** el usuario ha confirmado (2026-12-08) la instalación desde Safari, el
+  uso sin conexión y el sonido; no informó de nada cortado en pantalla. Sin probar: lectura
+  de QR con la cámara, audio con la pantalla bloqueada y fotogramas por segundo.
+- **Nada probado en Android**: debería ir bien en Chrome (mismo motor que el navegador de las
+  pruebas), pero no se ha visto en un móvil real.
 - Los instaladores (NSIS y MSI) se generan bien pero no se han ejecutado; el `.exe` no lleva
   firma digital (aviso de SmartScreen).
 - El ejecutable portable deja la caché de WebView2 en `%LOCALAPPDATA%\app.neura.entrenamiento`
