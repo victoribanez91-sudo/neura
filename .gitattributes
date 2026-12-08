@@ -1,0 +1,9 @@
+# Finales de línea iguales en Windows, Linux y macOS (el código se escribe con LF).
+* text=auto eol=lf
+
+# Binarios: sin conversión ni comparación de texto.
+*.png binary
+*.ico binary
+*.icns binary
+*.woff2 binary
+*.neura binary

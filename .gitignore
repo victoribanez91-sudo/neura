@@ -1,0 +1,24 @@
+# Dependencias y compilados
+node_modules/
+dist/
+dist-pwa/
+dev-dist/
+*.tsbuildinfo
+
+# Tauri / Rust
+src-tauri/target/
+src-tauri/gen/
+
+# Entregables compilados (se generan con `npm run exe`)
+entregables/*.exe
+entregables/*.msi
+
+# Datos locales de pruebas del modo portable
+NeuraData/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log

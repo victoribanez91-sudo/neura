@@ -1,0 +1,159 @@
+# Plan del historial de Git de Neura. Lo lee `scripts/iniciar-git.ps1`.
+#
+# El proyecto se escribió en un PC sin Git, así que el historial se crea al final: un commit
+# por bloque de trabajo, en el orden de las tres fases de la especificación, con una etiqueta
+# al cerrar cada fase. Los commits intermedios agrupan el trabajo por temas; el estado que se
+# compila y se prueba entero es el último, que lleva además la etiqueta v1.0.
+#
+#   == Mensaje        empieza un commit
+#   ruta              archivo o carpeta que entra en él
+#   - ruta            se deja para un commit posterior
+#   *                 todo lo que quede por guardar
+#   @ etiqueta        etiqueta sobre el commit recién hecho
+
+# ─────────────────────────────── Fase 1 ───────────────────────────────
+
+== Esqueleto del proyecto: Vite, TypeScript estricto, PWA y Tauri 2 portable
+.gitignore
+.gitattributes
+package.json
+package-lock.json
+tsconfig.json
+vite.config.ts
+index.html
+src/main.tsx
+src/vite-env.d.ts
+src-tauri
+public
+scripts
+
+== Núcleo: azar con semilla, estadística, escalera adaptativa, puntuación y formato
+src/nucleo
+pruebas/nucleo
+pruebas/ayudas.ts
+pruebas/preparar.ts
+- src/nucleo/pdf.ts
+- pruebas/nucleo/pdf.test.ts
+
+== Guardado: diario de partidas con sumas de comprobación, escritura atómica, copias y migraciones
+src/datos
+src/plataforma
+pruebas/datos
+- src/datos/qr.ts
+- pruebas/datos/qr.test.ts
+- src/plataforma/archivos.ts
+
+== Motor de audio: ambientes sintetizados, efectos en tonalidad, limitador y mezclador
+src/audio
+pruebas/audio
+
+== Motor de juego: escenario PixiJS hasta 4K, entrada con marca de tiempo, marcador y tutorial
+src/motor
+pruebas/motor
+
+== Sistema de diseño e interfaz base: inicio, juegos, partida, resultado, sonido y ajustes
+src/app
+src/ui
+src/progreso/resultado.ts
+src/progreso/actividad.ts
+- src/app/entrenamiento.ts
+- src/app/logros.ts
+- src/ui/Arranque.tsx
+- src/ui/informe
+- src/ui/componentes/Graficas.tsx
+- src/ui/componentes/TransferenciaQR.tsx
+- src/ui/estilos/graficas.css
+- src/ui/estilos/extras.css
+- src/ui/pantallas/Sesion.tsx
+- src/ui/pantallas/Respiracion.tsx
+- src/ui/pantallas/Enfoque.tsx
+- src/ui/pantallas/Estadisticas.tsx
+- src/ui/pantallas/Logros.tsx
+- src/ui/pantallas/Copias.tsx
+- src/ui/pantallas/Informe.tsx
+- src/ui/pantallas/Acerca.tsx
+
+== Juegos 1, 3, 6, 7, 10 y 13: Constelación, Pulso N-Back, Flechas, Enjambre, ¿Igual que antes? y Rayo
+src/juegos/catalogo.ts
+src/juegos/constelacion
+src/juegos/pulso
+src/juegos/flechas
+src/juegos/enjambre
+src/juegos/igual
+src/juegos/rayo
+pruebas/juegos/catalogo.test.ts
+pruebas/juegos/pulso.test.ts
+
+== Banco de pruebas sin Node: servidor, tipos y pruebas en el navegador, jugador automático
+herramientas
+.claude
+@ fase-1
+
+# ─────────────────────────────── Fase 2 ───────────────────────────────
+
+== Juegos 12, 14, 15, 16, 18, 22 y 23: Ojo de halcón, Diana, Al milímetro, Cambio de regla, Lluvia de cálculos, Matrices y Anagramas
+src/juegos/halcon
+src/juegos/diana
+src/juegos/milimetro
+src/juegos/regla
+src/juegos/lluvia
+src/juegos/matrices
+src/juegos/anagramas
+pruebas/juegos/halcon.test.ts
+pruebas/juegos/diana.test.ts
+pruebas/juegos/milimetro.test.ts
+pruebas/juegos/regla.test.ts
+pruebas/juegos/lluvia.test.ts
+pruebas/juegos/matrices.test.ts
+pruebas/juegos/anagramas.test.ts
+
+== Entrenamiento: evaluación inicial, sesión diaria, Modo Enfoque y respiración guiada
+src/entrenamiento
+src/app/entrenamiento.ts
+pruebas/entrenamiento
+src/ui/pantallas/Sesion.tsx
+src/ui/pantallas/Respiracion.tsx
+src/ui/pantallas/Enfoque.tsx
+- src/entrenamiento/ciclo.ts
+- src/entrenamiento/retos.ts
+
+== Estadísticas: índices por área, evolución, reflejos, mapa de calor y panel de progreso
+src/progreso
+pruebas/progreso/progreso.test.ts
+src/ui/pantallas/Estadisticas.tsx
+src/ui/componentes/Graficas.tsx
+src/ui/estilos/graficas.css
+src/dev
+- src/progreso/logros.ts
+@ fase-2
+
+# ─────────────────────────────── Fase 3 ───────────────────────────────
+
+== Juegos restantes: Eco, ¿Qué ha cambiado?, Rutas, Intruso, Tinta, Semáforo, Rotación, Balanza, Torre, Estimación y Palabra exacta
+src/juegos
+pruebas/juegos
+
+== Periodización de cuatro semanas, retos semanales y especial de fin de semana
+src/entrenamiento
+
+== Logros, récords e informe mensual en imagen y PDF
+src/progreso
+src/app/logros.ts
+pruebas/progreso
+src/ui/pantallas/Logros.tsx
+src/ui/pantallas/Informe.tsx
+src/ui/informe
+src/nucleo/pdf.ts
+pruebas/nucleo/pdf.test.ts
+
+== Copias de seguridad, exportar e importar con fusión y traspaso por QR
+src/ui/pantallas/Copias.tsx
+src/ui/componentes/TransferenciaQR.tsx
+src/datos/qr.ts
+pruebas/datos/qr.test.ts
+src/plataforma/archivos.ts
+
+== Bienvenida, avisos de arranque, Acerca de, documentación y flujo de GitHub Actions
+*
+@ fase-3
+@ v1.0

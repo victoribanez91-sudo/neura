@@ -1,0 +1,27 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "moduleDetection": "force",
+    "allowImportingTsExtensions": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+
+    "strict": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "forceConsistentCasingInFileNames": true,
+
+    // «node» va a propósito: Vitest y la configuración de Vite traen los tipos de Node al
+    // programa de todos modos, y así el resultado no depende de por dónde entren. Por eso el
+    // código guarda los temporizadores como `ReturnType<typeof setTimeout>` o usa `window.setTimeout`.
+    "types": ["vite/client", "node"]
+  },
+  "include": ["src", "pruebas", "vite.config.ts"]
+}

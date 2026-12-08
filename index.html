@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es" data-tema="oscuro">
+  <head>
+    <meta charset="utf-8" />
+    <title>Neura</title>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta
+      name="description"
+      content="Neura: entrenamiento cognitivo con 24 juegos, ambientes de concentración y seguimiento del progreso. Funciona sin conexión."
+    />
+    <meta name="theme-color" content="#06070c" />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="format-detection" content="telephone=no" />
+    <!-- App instalable en el iPhone (pantalla completa, barra de estado integrada). -->
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Neura" />
+    <link rel="icon" type="image/svg+xml" href="./iconos/icono.svg" />
+    <link rel="apple-touch-icon" href="./iconos/apple-touch-icon.png" />
+    <!-- Pantallas de arranque del iPhone (una por tamaño de pantalla). -->
+    <link rel="apple-touch-startup-image" href="./arranque/1290x2796.png" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./arranque/1179x2556.png" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./arranque/1206x2622.png" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./arranque/1320x2868.png" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./arranque/1284x2778.png" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./arranque/1170x2532.png" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./arranque/1125x2436.png" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./arranque/1242x2688.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./arranque/828x1792.png" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <link rel="apple-touch-startup-image" href="./arranque/750x1334.png" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (orientation: portrait)" />
+    <style>
+      /* Lo mínimo para que el arranque sea instantáneo y sin parpadeos. */
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        background: #06070c;
+        color: #f3f5fb;
+        overflow: hidden;
+      }
+      #arranque {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        display: grid;
+        place-items: center;
+        background: #06070c;
+        transition: opacity 0.35s ease;
+      }
+      #arranque[data-fuera] {
+        opacity: 0;
+        pointer-events: none;
+      }
+      #arranque svg {
+        width: min(26vmin, 9rem);
+        height: auto;
+        animation: latido 1.8s ease-in-out infinite;
+      }
+      @keyframes latido {
+        50% {
+          transform: scale(1.06);
+          filter: drop-shadow(0 0 1.5rem rgba(139, 156, 255, 0.55));
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        #arranque svg {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="raiz"></div>
+    <div id="arranque" aria-hidden="true">
+      <svg viewBox="0 0 64 64">
+        <defs>
+          <linearGradient id="arranque-degradado" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#8b9cff" />
+            <stop offset="0.5" stop-color="#a78bfa" />
+            <stop offset="1" stop-color="#5eead4" />
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="60" height="60" rx="16" fill="#0d1020" stroke="url(#arranque-degradado)" stroke-width="2.5" />
+        <path d="M20 45V19l24 26V19" fill="none" stroke="url(#arranque-degradado)" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+        <circle cx="20" cy="45" r="4.6" fill="#8b9cff" />
+        <circle cx="20" cy="19" r="4.6" fill="#a78bfa" />
+        <circle cx="44" cy="45" r="4.6" fill="#a78bfa" />
+        <circle cx="44" cy="19" r="4.6" fill="#5eead4" />
+      </svg>
+    </div>
+    <noscript>Neura necesita JavaScript para funcionar.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
