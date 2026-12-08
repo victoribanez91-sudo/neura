@@ -15,9 +15,13 @@ _Última actualización: 2026-12-08 (sesión 1)_
 - `npm run exe` genera `entregables/NeuraPortable.exe` (4,4 MB), el instalador NSIS y el MSI;
   el portable crea `NeuraData/` junto al exe y recuerda la ventana;
 - repositorio de Git con el historial por fases y las etiquetas `fase-1`, `fase-2`, `fase-3`
-  y `v1.0`.
+  y `v1.0`;
+- **publicada** en GitHub: código en `https://github.com/victoribanez91-sudo/neura` (público),
+  PWA en **`https://victoribanez91-sudo.github.io/neura/`** (GitHub Pages) y ejecutables de
+  Windows en `https://github.com/victoribanez91-sudo/neura/releases` (versión «Neura v1.0»,
+  compilados por GitHub).
 
-Queda lo que no se puede hacer desde este PC: publicar la PWA y probarla en un iPhone real.
+Queda lo que no se puede hacer desde este PC: probarla en un iPhone real.
 
 ## Estado del entorno (IMPORTANTE)
 
@@ -70,19 +74,31 @@ navegador, hay que darlo de baja antes de abrir ahí el servidor real de Vite.
 
 ## Siguiente paso exacto
 
-La versión 1.0 está cerrada. Lo que queda depende del usuario:
+La versión 1.0 está cerrada y publicada. Lo que queda:
 
-1. **Publicar la PWA** para poder instalarla en el iPhone: crear un repositorio en GitHub,
-   subir `main` y las etiquetas, y activar *Settings → Pages → Source: GitHub Actions*. El
-   flujo `.github/workflows/compilar.yml` (aún sin estrenar) publica la PWA y, en la etiqueta
-   `v1.0`, compila y adjunta los ejecutables. Los commits llevan el nombre y el correo que
-   eligió el usuario: revisarlos antes de hacer público el repositorio.
-2. **En un iPhone real**: instalar desde Safari, comprobar sin conexión, el audio
-   (interruptor de silencio, bloqueo de pantalla), las zonas seguras y el traspaso por QR con
-   la cámara. Medir los fotogramas por segundo.
+1. **En un iPhone real**: abrir `https://victoribanez91-sudo.github.io/neura/` en Safari,
+   *Compartir → Añadir a pantalla de inicio*, y comprobar sin conexión, el audio (interruptor
+   de silencio, bloqueo de pantalla), las zonas seguras y el traspaso por QR con la cámara.
+   Medir los fotogramas por segundo.
+2. Mantenimiento del flujo de GitHub Actions: las acciones que usa (`checkout@v4`,
+   `setup-node@v4`, `upload-artifact@v4`, `download-artifact@v4` y
+   `softprops/action-gh-release@v2`) funcionan, pero GitHub avisa de que están hechas para
+   Node 20 y las ejecuta con Node 24; conviene subirlas de versión cuando se toque el flujo
+   (y comprobar entonces el flujo entero: un cambio ahí puede romper la publicación).
 3. Mejoras posibles, sin urgencia: ampliar el diccionario de Anagramas con un diccionario
    libre completo (habría que descargarlo y citar su licencia) y firmar el `.exe` (sin firma,
    Windows SmartScreen avisa la primera vez).
+
+Cómo se publica: cada cambio que llega a `main` pasa tipos y pruebas en GitHub y vuelve a
+publicar la PWA en Pages. Para una versión nueva con instaladores, crear la etiqueta (`v1.1`…)
+y subirla **sola** (`git push origin v1.1`): GitHub no lanza el flujo cuando se suben más de
+tres etiquetas a la vez, que es lo que pasó con `v1.0` (hubo que lanzarlo a mano desde
+*Actions → Compilar → Run workflow* eligiendo la etiqueta).
+
+Subir desde este PC: los comandos de Git que lanza el asistente no pueden pedir credenciales
+(no se le permite abrir ventanas); la primera subida se autorizó desde el panel de Terminal
+con el método de código (`GCM_GITHUB_AUTHMODES=device`). El permiso queda guardado en el
+Administrador de credenciales de Windows.
 
 Para recompilar: `npm run build` (PWA en `dist/`) y, con `CARGO_TARGET_DIR` en una ruta corta,
 `npm run exe`. Ojo: `npm run exe` deja en `dist/` la variante para el ejecutable (sin service
@@ -106,9 +122,9 @@ worker); para publicar la PWA hay que volver a lanzar `npm run build`.
 | Informe mensual | ✅ | Imagen A4 dibujada con Canvas 2D; exporta PNG y PDF (generador de PDF propio). |
 | Iconos y pantallas de arranque | ✅ | `scripts/generar-iconos.ps1` (PowerShell + System.Drawing): PWA, iPhone, `.ico` del exe. Ya generados. |
 | Documentación (`README`, `docs/`) | ✅ | `README.md`, `docs/dificultad.md` (generado del código, 24 juegos), `docs/planificador.md`, `docs/sonido.md`, `docs/juegos.md`. |
-| Ejecutables | ✅ | `entregables/NeuraPortable.exe` (4,4 MB), `Neura_1.0.0_x64-setup.exe` (NSIS, 2,2 MB) y `Neura_1.0.0_x64_es-ES.msi` (2,8 MB). No van en el repositorio (se generan con `npm run exe`). Los instaladores no se han ejecutado: solo el portable. Sin firma digital. |
-| GitHub Actions | 🟡 | `.github/workflows/compilar.yml`: tipos, pruebas, PWA (y GitHub Pages), ejecutables de Windows y publicación en etiquetas `v*`. Escrito, sin estrenar: hace falta subir el repositorio a GitHub. |
-| Git | ✅ | Repositorio creado con `scripts/iniciar-git.ps1`: 16 commits en español por bloques de trabajo y etiquetas `fase-1`, `fase-2`, `fase-3` y `v1.0`. Rama `main`, sin remoto. |
+| Ejecutables | ✅ | `entregables/NeuraPortable.exe` (4,4 MB), `Neura_1.0.0_x64-setup.exe` (NSIS, 2,2 MB) y `Neura_1.0.0_x64_es-ES.msi` (2,8 MB). No van en el repositorio (se generan con `npm run exe`); los que compila GitHub en cada etiqueta `v*` se descargan desde *Releases*. Los instaladores no se han ejecutado: solo el portable compilado en este PC. Sin firma digital. |
+| GitHub Actions | ✅ | `.github/workflows/compilar.yml`: tipos, pruebas, PWA (y GitHub Pages), ejecutables de Windows y publicación en etiquetas `v*`. Estrenado el 2026-12-08 y todo pasó a la primera: tipos, pruebas y PWA (Ubuntu, Node 22), publicación en Pages, ejecutables (Windows, 3 min) y la versión «Neura v1.0» con el portable y los dos instaladores adjuntos. |
+| Git | ✅ | Repositorio creado con `scripts/iniciar-git.ps1`: 16 commits en español por bloques de trabajo y etiquetas `fase-1`, `fase-2`, `fase-3` y `v1.0`. Rama `main`, con remoto `origin` en GitHub (`victoribanez91-sudo/neura`, público). |
 
 ## Juegos (24)
 
@@ -307,8 +323,8 @@ de 50 niveles, zen y contrarreloj; tutorial interactivo; táctil y teclado.
   silencio, bloqueo de pantalla), zonas seguras, lectura de QR con la cámara y fotogramas por
   segundo. Todo está escrito siguiendo la documentación y probado en Chromium a tamaño de
   iPhone, pero Safari es otro motor.
-- Los instaladores (NSIS y MSI) se generan bien pero no se han ejecutado; el flujo de GitHub
-  Actions no se ha estrenado; el `.exe` no lleva firma digital (aviso de SmartScreen).
+- Los instaladores (NSIS y MSI) se generan bien pero no se han ejecutado; el `.exe` no lleva
+  firma digital (aviso de SmartScreen).
 - El ejecutable portable deja la caché de WebView2 en `%LOCALAPPDATA%\app.neura.entrenamiento`
   (el progreso sí va entero en `NeuraData`).
 - En el `.exe`, la ventana solo se guarda en `ventana.json` si se ha movido o cambiado de
@@ -341,6 +357,15 @@ Con las herramientas reales (Node 26, TypeScript 5.8, Vitest 3.2, Vite 7, Tauri 
   (diaria y mensual). Cierra limpio, sin temporales sueltos. La ventana movida se reabre en
   el mismo sitio y con el mismo tamaño.
 - Servidor de desarrollo real (`npm run dev`): partida suelta y sesión diaria completas.
+- **Publicada** (`https://victoribanez91-sudo.github.io/neura/`): carga con HTTPS bajo la
+  subcarpeta, service worker activo con toda la precarga en caché (56 archivos: las 62
+  entradas del manifiesto de precarga traen repetidos los cinco iconos y el manifiesto web,
+  con la misma revisión, y Workbox los guarda una vez), manifiesto, iconos y pantallas de
+  arranque accesibles, sin errores en consola, y un juego arranca. Lo que compila GitHub es
+  idéntico a lo compilado en este PC (mismos nombres con huella en los 62).
+- **Versión «Neura v1.0» en GitHub**: `NeuraPortable.exe` (4,41 MB), `Neura_1.0.0_x64-setup.exe`
+  (2,21 MB) y `Neura_1.0.0_x64_es-ES.msi` (2,82 MB), compilados en los servidores de GitHub.
+  No se han descargado ni ejecutado.
 
 Además, de antes y repetido tras los últimos cambios:
 

@@ -55,6 +55,9 @@ Suite de entrenamiento cognitivo para **PC (hasta 4K)** e **iPhone**, con un sol
 
 ### En Windows (sin instalar)
 
+Descarga `NeuraPortable.exe` de la
+[última versión publicada](https://github.com/victoribanez91-sudo/neura/releases/latest).
+
 `NeuraPortable.exe` es un único archivo. Cópialo donde quieras (también a un USB o a una
 carpeta de OneDrive o Google Drive) y ábrelo. Crea a su lado una carpeta **`NeuraData`** con
 todo tu progreso en archivos JSON legibles: llévate el ejecutable y esa carpeta, y te llevas
@@ -71,7 +74,8 @@ todo.
 
 ### En el iPhone (app instalable)
 
-1. Abre la dirección de Neura en **Safari**.
+1. Abre **<https://victoribanez91-sudo.github.io/neura/>** en **Safari** (antes de iOS 16.4
+   es el único navegador del iPhone que permite instalarla).
 2. Toca **Compartir** → **Añadir a pantalla de inicio**.
 
 Desde ese icono se abre a pantalla completa y funciona **sin conexión**. En el iPhone los
@@ -143,6 +147,15 @@ subcarpeta. El flujo de GitHub Actions incluido (`.github/workflows/compilar.yml
 en **GitHub Pages** en cada cambio de la rama principal (activa una vez *Settings → Pages →
 Source: GitHub Actions*), y en cada etiqueta `v*` compila los ejecutables de Windows y los
 adjunta a una publicación.
+
+Este repositorio ya lo hace: la PWA está en <https://victoribanez91-sudo.github.io/neura/> y
+los ejecutables, en [Releases](https://github.com/victoribanez91-sudo/neura/releases). Con el
+plan gratuito de GitHub, Pages solo funciona en repositorios públicos; y la página publicada
+la puede abrir cualquiera que tenga la dirección (restringirla exige GitHub Enterprise Cloud).
+
+Para sacar una versión nueva, crea la etiqueta y súbela **sola** (`git push origin v1.1`):
+GitHub no lanza el flujo cuando se suben más de tres etiquetas de una vez. Si pasa, se puede
+lanzar a mano en *Actions → Compilar → Run workflow*, eligiendo la etiqueta.
 
 ## Cómo está hecho
 
