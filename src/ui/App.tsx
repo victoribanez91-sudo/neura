@@ -3,7 +3,7 @@
  * pantalla se ve.
  */
 import { AnimatePresence, MotionConfig } from 'framer-motion';
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { ponerAlDia } from '../app/entrenamiento';
 import { vigilarLogros } from '../app/logros';
 import { nav, usarRuta, type Ruta } from '../app/navegacion';
@@ -32,6 +32,13 @@ import { Mas } from './pantallas/Mas';
 import { PantallaRespiracion } from './pantallas/Respiracion';
 import { Sesion } from './pantallas/Sesion';
 import { Sonido } from './pantallas/Sonido';
+
+/**
+ * La evaluación neuropsicológica solo existe en el ejecutable de PC. En la versión web y de
+ * móvil `__NEURA_ESCRITORIO__` vale `false`, esta importación desaparece al compilar y el
+ * módulo no se incluye.
+ */
+const ModuloNeuro = __NEURA_ESCRITORIO__ ? lazy(() => import('./evaluacion/Modulo')) : null;
 
 export function App() {
   const [nucleo, setNucleo] = useState<Nucleo | null>(null);
@@ -103,7 +110,7 @@ function ErrorDeDatos({ mensaje }: { mensaje: string }) {
 
 /** Pantallas que ocupan todo (sin barra de navegación). */
 function esInmersiva(ruta: Ruta): boolean {
-  return ruta.p === 'jugar' || ruta.p === 'sesion' || ruta.p === 'respiracion';
+  return ruta.p === 'jugar' || ruta.p === 'sesion' || ruta.p === 'respiracion' || ruta.p === 'neuroProtocolo';
 }
 
 function claveDeRuta(ruta: Ruta): string {
@@ -206,5 +213,14 @@ function PantallaDeRuta({ ruta }: { ruta: Ruta }) {
       return <Informe mes={ruta.mes} />;
     case 'acerca':
       return <Acerca />;
+    case 'neuro':
+    case 'neuroProtocolo':
+    case 'neuroInforme':
+      if (!ModuloNeuro) return <Mas />;
+      return (
+        <Suspense fallback={null}>
+          <ModuloNeuro vista={ruta.p === 'neuro' ? 'inicio' : ruta.p === 'neuroProtocolo' ? 'protocolo' : 'informe'} id={ruta.p === 'neuroInforme' ? ruta.id : undefined} />
+        </Suspense>
+      );
   }
 }

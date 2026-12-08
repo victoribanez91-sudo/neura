@@ -13,6 +13,10 @@ Suite de entrenamiento cognitivo para **PC (hasta 4K)** e **iPhone**, con un sol
 - **Modo Enfoque** (25/5, 50/10 o a medida) y respiración guiada.
 - **Progreso**: índices por área, evolución, reflejos, constancia, logros, récords e informe
   mensual en imagen o PDF.
+- **Evaluación neuropsicológica** (solo en el programa de Windows): doce pruebas en orden
+  fijo, con baremos españoles ajustados por edad y estudios, informe de percentiles en PDF y
+  repetición cada tres meses. Orientativa: no sustituye una evaluación profesional. Ver
+  [docs/evaluacion.md](docs/evaluacion.md).
 - **Tus datos son tuyos**: se guardan solos en tu dispositivo, con copias de seguridad
   automáticas, exportación e importación (`.neura`) y traspaso por código QR. Sin cuentas,
   sin conexión, sin seguimiento.

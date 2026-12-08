@@ -145,6 +145,16 @@ export function fusionar(
   estado.enfoque = unirPorId(estado.enfoque, imp.enfoque);
   estado.evaluaciones = unirPorId(estado.evaluaciones, imp.evaluaciones);
 
+  // Evaluación neuropsicológica: se unen las evaluaciones y las referencias externas; del
+  // perfil solo se toma lo que aquí falte. (Una copia antigua puede no traer este bloque.)
+  const neuroImp = imp.neuro as EstadoApp['neuro'] | undefined;
+  if (neuroImp) {
+    estado.neuro.evaluaciones = unirPorId(estado.neuro.evaluaciones, neuroImp.evaluaciones ?? []);
+    estado.neuro.referencias = unirPorId(estado.neuro.referencias, neuroImp.referencias ?? []);
+    estado.neuro.perfil.nacimiento ??= neuroImp.perfil?.nacimiento ?? null;
+    estado.neuro.perfil.estudios ??= neuroImp.perfil?.estudios ?? null;
+  }
+
   // La sesión a medias es cosa de este dispositivo; si al fusionar resulta que ya está
   // completada (se terminó en el otro), deja de estar "en curso".
   if (estado.sesionEnCurso) {

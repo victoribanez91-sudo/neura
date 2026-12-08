@@ -26,7 +26,11 @@ export type Ruta =
   | { p: 'copias' }
   | { p: 'logros' }
   | { p: 'informe'; mes?: string }
-  | { p: 'acerca' };
+  | { p: 'acerca' }
+  /** Evaluación neuropsicológica (solo en el ejecutable de PC). */
+  | { p: 'neuro' }
+  | { p: 'neuroProtocolo' }
+  | { p: 'neuroInforme'; id?: string };
 
 export const PESTANAS: readonly Pestana[] = ['inicio', 'juegos', 'estadisticas', 'enfoque', 'mas'];
 

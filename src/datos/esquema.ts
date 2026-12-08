@@ -19,6 +19,7 @@ import type {
   Variante,
 } from '../nucleo/tipos';
 
+import { estadoNeuroInicial, type EstadoNeuro } from '../evaluacion/tipos';
 export const VERSION_ESQUEMA = 1;
 
 export interface InfoDispositivo {
@@ -270,6 +271,8 @@ export interface EstadoApp {
   retos: EstadoRetos;
   copias: EstadoCopias;
   perfil: Perfil;
+  /** Evaluación neuropsicológica (solo se usa en el ejecutable de PC). */
+  neuro: EstadoNeuro;
 }
 
 /** Todo lo que hay que guardar: una instantánea completa. */
@@ -333,6 +336,7 @@ export function estadoInicial(ahora: number = Date.now()): EstadoApp {
     retos: { completados: {} },
     copias: { ultimaAutomatica: 0, ultimaExportacion: 0, ultimoAviso: 0 },
     perfil: { bienvenidaVista: false, avisoDatosVisto: false },
+    neuro: estadoNeuroInicial(),
   };
 }
 
@@ -348,6 +352,8 @@ export function completarEstado(crudo: unknown, ahora: number = Date.now()): Est
   if (!Array.isArray(estado.evaluaciones)) estado.evaluaciones = [];
   if (!Array.isArray(estado.sesiones)) estado.sesiones = [];
   if (!Array.isArray(estado.enfoque)) estado.enfoque = [];
+  if (!Array.isArray(estado.neuro.evaluaciones)) estado.neuro.evaluaciones = [];
+  if (!Array.isArray(estado.neuro.referencias)) estado.neuro.referencias = [];
   if (!Array.isArray(estado.ajustes.sonido.favoritos)) estado.ajustes.sonido.favoritos = [];
   for (const id of Object.keys(estado.juegos)) {
     estado.juegos[id] = rellenar(

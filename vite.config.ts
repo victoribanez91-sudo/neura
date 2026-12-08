@@ -15,7 +15,7 @@ const paquete = JSON.parse(readFileSync(new URL('./package.json', import.meta.ur
  * `base: './'` hace que funcione igual en la raíz de un dominio, en una subcarpeta de
  * GitHub Pages o dentro del ejecutable.
  */
-export default defineConfig(({ mode }) => {
+export default defineConfig(({ mode, command }) => {
   const esTauri = mode === 'tauri' || !!process.env.TAURI_ENV_PLATFORM;
 
   return {
@@ -23,6 +23,10 @@ export default defineConfig(({ mode }) => {
     clearScreen: false,
     define: {
       __NEURA_VERSION__: JSON.stringify(paquete.version),
+      // La evaluación neuropsicológica solo va en el ejecutable de PC. En la PWA esta
+      // constante es `false` y el empaquetador descarta el módulo entero: la versión móvil
+      // no lo lleva. (En desarrollo y en las pruebas sí está, para poder trabajar con él.)
+      __NEURA_ESCRITORIO__: JSON.stringify(esTauri || command === 'serve'),
     },
     server: {
       port: 5173,

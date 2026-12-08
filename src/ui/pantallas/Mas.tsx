@@ -5,6 +5,7 @@ import type { CSSProperties } from 'react';
 import { nav, type Ruta } from '../../app/navegacion';
 import { VERSION_APP } from '../../app/nucleo';
 import { audio } from '../../audio/motor';
+import { esTauri } from '../../plataforma/entorno';
 import { Pantalla } from '../componentes/Pantalla';
 import { Icono, type NombreIcono } from '../Icono';
 
@@ -26,11 +27,22 @@ const ENLACES: readonly Enlace[] = [
   { ruta: { p: 'acerca' }, icono: 'info', titulo: 'Acerca de Neura', texto: 'Qué es, qué no es y licencias', color: 'var(--tinta-2)' },
 ];
 
+/** Solo en el ejecutable de PC (y en desarrollo, para poder probarla). */
+const HAY_EVALUACION = __NEURA_ESCRITORIO__ && (esTauri() || import.meta.env.DEV);
+const EVALUACION: Enlace = {
+  ruta: { p: 'neuro' },
+  icono: 'calendario',
+  titulo: 'Evaluación neuropsicológica',
+  texto: 'Doce pruebas con baremos españoles, cada tres meses',
+  color: 'var(--razonamiento)',
+};
+
 export function Mas() {
+  const enlaces = HAY_EVALUACION ? [...ENLACES.slice(0, 3), EVALUACION, ...ENLACES.slice(3)] : ENLACES;
   return (
     <Pantalla titulo="Más" ancho="estrecha">
       <div className="rejilla" style={{ '--min': '100%' } as CSSProperties}>
-        {ENLACES.map((e) => (
+        {enlaces.map((e) => (
           <button
             key={e.titulo}
             type="button"

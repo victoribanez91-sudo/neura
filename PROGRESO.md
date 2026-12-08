@@ -24,6 +24,26 @@ _Última actualización: 2026-12-08 (sesión 1)_
 **Probada en un iPhone real por el usuario** (2026-12-08): se instala desde Safari, funciona
 sin conexión y el sonido va bien. Queda por probar ahí el traspaso por QR con la cámara.
 
+## Evaluación neuropsicológica (rama `feat/evaluacion-neuropsicologica`, 2026-12-08)
+
+Módulo nuevo **solo para el .exe** (el usuario pidió que la versión móvil quede como está):
+doce pruebas en orden fijo, baremos reales, informe en PDF. Todo lo que hay que saber está en
+`docs/evaluacion.md`. Código en `src/evaluacion/` (lógica y baremos) y `src/ui/evaluacion/`.
+
+- Probado: 37 pruebas automáticas nuevas (536 en total), recorrido completo de las doce
+  pruebas en el servidor de desarrollo con un jugador automático, y dentro del `.exe` real
+  (aparece en Más, calibra a 60 Hz, dicta con la voz de Windows, guarda el perfil en
+  `NeuraData`).
+- La PWA compilada no lleva el módulo: mismos 62 archivos, y solo comparte el bloque de datos
+  `estado.neuro`, vacío, para que las copias sean compatibles.
+- **Pendiente del usuario**: el PDF del baremo de mayores de 49 años (ver
+  `docs/baremos/LEEME.md`); sin él, con 50 años o más no hay comparación.
+- Sin probar por una persona: nadie ha hecho la evaluación entera a mano; la exportación a
+  PDF de este informe no se ha ejecutado dentro del `.exe` (usa el mismo camino que el
+  informe mensual, que sí).
+- No está en `main` ni publicado: falta que el usuario decida fusionar y sacar versión
+  (etiqueta `v1.1`, subida sola).
+
 ## Estado del entorno (IMPORTANTE)
 
 Instalado en el PC de desarrollo desde el 2026-12-08: **Node 26.14 (npm 11.21), Git 2.56,

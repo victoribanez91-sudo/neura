@@ -22,3 +22,6 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+
+# Artículos con derechos de autor: solo para transcribir sus tablas
+docs/baremos/*.pdf
