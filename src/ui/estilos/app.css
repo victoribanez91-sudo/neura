@@ -1,0 +1,370 @@
+/* Estructura de la app: fondo animado, navegación y armazón de las pantallas. */
+
+/* ───────────── Fondo animado ───────────── */
+.fondo {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 90% at 50% -10%, var(--fondo-3) 0%, transparent 60%),
+    var(--fondo);
+  pointer-events: none;
+}
+.fondo__mancha {
+  position: absolute;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  filter: blur(7vmax);
+  opacity: calc(0.16 + var(--energia, 0) * 0.14);
+  will-change: transform;
+  transition: opacity 0.4s linear;
+}
+:root[data-tema='claro'] .fondo__mancha {
+  opacity: calc(0.2 + var(--energia, 0) * 0.12);
+}
+.fondo__mancha--a {
+  left: -25vmax;
+  top: -30vmax;
+  background: radial-gradient(circle, var(--area) 0%, transparent 65%);
+  animation: deriva-a 46s ease-in-out infinite alternate;
+  transition:
+    opacity 0.4s linear,
+    background 1.2s ease;
+}
+.fondo__mancha--b {
+  right: -30vmax;
+  top: 10vmax;
+  background: radial-gradient(circle, #7048e8 0%, transparent 65%);
+  animation: deriva-b 58s ease-in-out infinite alternate;
+}
+.fondo__mancha--c {
+  left: 10vmax;
+  bottom: -40vmax;
+  background: radial-gradient(circle, #0ea5a4 0%, transparent 65%);
+  animation: deriva-c 64s ease-in-out infinite alternate;
+}
+@keyframes deriva-a {
+  to {
+    transform: translate(18vmax, 12vmax) scale(1.15);
+  }
+}
+@keyframes deriva-b {
+  to {
+    transform: translate(-16vmax, 14vmax) scale(0.9);
+  }
+}
+@keyframes deriva-c {
+  to {
+    transform: translate(14vmax, -12vmax) scale(1.1);
+  }
+}
+/* Trama de puntos muy tenue: da textura sin distraer. */
+.fondo::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, 0.05) 1px, transparent 0);
+  background-size: 1.75rem 1.75rem;
+  mask-image: radial-gradient(ellipse at 50% 30%, #000 0%, transparent 75%);
+  -webkit-mask-image: radial-gradient(ellipse at 50% 30%, #000 0%, transparent 75%);
+}
+:root[data-tema='claro'] .fondo::after {
+  background-image: radial-gradient(circle at 1px 1px, rgba(20, 26, 48, 0.07) 1px, transparent 0);
+}
+
+/* ───────────── Armazón ───────────── */
+.app {
+  position: relative;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.app__contenido {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+/* ───────────── Navegación ───────────── */
+.nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: space-around;
+  align-items: stretch;
+  gap: 0.15rem;
+  padding: 0.35rem calc(var(--seg-der) + 0.4rem) calc(var(--seg-abajo) + 0.35rem) calc(var(--seg-izq) + 0.4rem);
+  background: color-mix(in srgb, var(--fondo-2) 78%, transparent);
+  border-top: 1px solid var(--borde);
+  -webkit-backdrop-filter: var(--desenfoque);
+  backdrop-filter: var(--desenfoque);
+}
+.nav__logo {
+  display: none;
+}
+.nav__boton {
+  position: relative;
+  flex: 1 1 0;
+  max-width: 6.5rem;
+  min-height: 3.1rem;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.12rem;
+  border-radius: var(--r-2);
+  color: var(--tinta-3);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  transition: color var(--rapido) ease;
+}
+.nav__boton:hover {
+  color: var(--tinta-2);
+}
+.nav__boton[aria-current='page'] {
+  color: var(--tinta);
+}
+.nav__marca {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-2);
+  background: var(--sup-2);
+  border: 1px solid var(--borde);
+  z-index: -1;
+}
+.nav__fin {
+  display: none;
+}
+
+/*
+ * Hueco inferior para que el contenido no quede bajo la barra. Va en el contenido y no en el
+ * contenedor que se desplaza: así un elemento `sticky` (el botón «Jugar» de la ficha) mide su
+ * distancia al borde de abajo igual en todos los navegadores (Chromium descuenta el relleno
+ * del contenedor al colocarlo).
+ */
+.app--con-nav .pantalla__dentro {
+  padding-bottom: calc(var(--seg-abajo) + 5rem);
+}
+
+/* PC y pantallas anchas: barra lateral. */
+@media (min-width: 880px) and (min-aspect-ratio: 1/1) {
+  .app--con-nav {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .nav {
+    position: relative;
+    inset: auto;
+    flex-direction: column;
+    justify-content: flex-start;
+    gap: 0.4rem;
+    width: 5.6rem;
+    padding: calc(var(--seg-arriba) + 1rem) 0.55rem calc(var(--seg-abajo) + 1rem) calc(var(--seg-izq) + 0.55rem);
+    border-top: 0;
+    border-right: 1px solid var(--borde);
+  }
+  .nav__logo {
+    display: grid;
+    place-items: center;
+    margin-bottom: 1rem;
+  }
+  .nav__boton {
+    flex: none;
+    max-width: none;
+    min-height: 4rem;
+    font-size: 0.7rem;
+  }
+  .nav__fin {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: auto;
+    justify-items: center;
+  }
+  .app--con-nav .pantalla__dentro {
+    padding-bottom: calc(var(--seg-abajo) + 2rem);
+  }
+}
+
+/* ───────────── Pantalla ───────────── */
+.pantalla {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  /* Sin relleno abajo: el margen inferior lo pone `.pantalla__dentro` (ver la navegación). */
+  padding: calc(var(--seg-arriba) + 1rem) calc(var(--seg-der) + 1rem) 0 calc(var(--seg-izq) + 1rem);
+  touch-action: pan-y;
+}
+.pantalla__dentro {
+  width: min(100%, 78rem);
+  margin: 0 auto;
+  padding-bottom: calc(var(--seg-abajo) + 2rem);
+  display: grid;
+  /* La columna mide lo que mide la pantalla, diga lo que diga el contenido. Sin esto, un
+     control ancho (unos segmentos con muchas opciones) ensancharía la página entera en un
+     móvil; así se desplaza dentro de sí mismo. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e-5);
+}
+.pantalla__dentro--estrecha {
+  width: min(100%, 44rem);
+}
+.pantalla__dentro--ancha {
+  width: min(100%, 104rem);
+}
+.pantalla__cabecera {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+}
+.pantalla__atras {
+  flex: none;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-left: -0.4rem;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--tinta-2);
+  transition:
+    background var(--rapido) ease,
+    color var(--rapido) ease;
+}
+.pantalla__atras:hover {
+  background: var(--sup-2);
+  color: var(--tinta);
+}
+.pantalla__titulos {
+  flex: 1;
+  min-width: 0;
+}
+.pantalla__titulo {
+  font-size: clamp(1.6rem, 1.2rem + 1.6vmin, 2.3rem);
+}
+.pantalla__subtitulo {
+  color: var(--tinta-2);
+  margin-top: 0.2rem;
+  font-size: 0.98rem;
+}
+.pantalla__acciones {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+@media (min-width: 880px) and (min-aspect-ratio: 1/1) {
+  .pantalla {
+    padding: calc(var(--seg-arriba) + 2rem) calc(var(--seg-der) + 2.5rem) 0 2.5rem;
+  }
+}
+
+/* ───────────── Secciones y rejillas ───────────── */
+.seccion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--e-3);
+}
+.seccion__cabecera {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.seccion__titulo {
+  font-size: 1.12rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.seccion__nota {
+  color: var(--tinta-3);
+  font-size: 0.85rem;
+}
+.rejilla {
+  display: grid;
+  gap: var(--e-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min, 15rem)), 1fr));
+}
+
+/* Fila de ajustes */
+.fila {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 3.25rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--borde);
+}
+.fila:last-child {
+  border-bottom: 0;
+}
+.fila__textos {
+  min-width: 0;
+  flex: 1;
+}
+.fila__titulo {
+  font-weight: 600;
+}
+.fila__ayuda {
+  color: var(--tinta-3);
+  font-size: 0.85rem;
+  margin-top: 0.15rem;
+}
+.fila--pulsable {
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+.fila--columna {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6rem;
+}
+
+/* Texto auxiliar */
+.tenue {
+  color: var(--tinta-2);
+}
+.muy-tenue {
+  color: var(--tinta-3);
+}
+.pequeno {
+  font-size: 0.86rem;
+}
+.dato {
+  display: grid;
+  gap: 0.1rem;
+}
+.dato__valor {
+  font-size: 1.55rem;
+  font-weight: 760;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+}
+.dato__nombre {
+  color: var(--tinta-3);
+  font-size: 0.8rem;
+  font-weight: 550;
+}
+
+/* Pantalla de espera o de error a pantalla completa */
+.centro {
+  height: 100%;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--seg-arriba) + 1.5rem) 1.5rem calc(var(--seg-abajo) + 1.5rem);
+  text-align: center;
+}
+.centro__caja {
+  display: grid;
+  gap: 1rem;
+  justify-items: center;
+  max-width: 30rem;
+}

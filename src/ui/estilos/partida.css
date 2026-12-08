@@ -1,0 +1,374 @@
+/*
+ * Pantalla de partida. El tablero es siempre oscuro (también con el tema claro) para que el
+ * contraste y las condiciones de medición sean las mismas para todo el mundo.
+ */
+
+.partida {
+  /* Paleta fija del tablero, independiente del tema. */
+  --tinta: #f3f5fb;
+  --tinta-2: #b6bdd0;
+  --tinta-3: #7f889e;
+  --sup: rgba(255, 255, 255, 0.045);
+  --sup-2: rgba(255, 255, 255, 0.075);
+  --sup-3: rgba(255, 255, 255, 0.12);
+  --solido: #131726;
+  --borde: rgba(255, 255, 255, 0.09);
+  --borde-2: rgba(255, 255, 255, 0.17);
+  --velo: rgba(4, 5, 10, 0.72);
+  --sobre-acento: #0a0c14;
+  --ok: #4ade80;
+  --mal: #ff6b6b;
+  --aviso: #fbbf24;
+
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: var(--seg-arriba) var(--seg-der) var(--seg-abajo) var(--seg-izq);
+  background: #06070c;
+  color: var(--tinta);
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lienzo-juego {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  outline: none;
+}
+
+/* ───────────── Marcador ───────────── */
+.marcador {
+  position: relative;
+  /* Por encima de las capas (instrucciones, pausa): el botón de salir o pausar siempre está a mano. */
+  z-index: 4;
+  pointer-events: none;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.55rem 0.75rem 0.6rem;
+}
+.marcador > * {
+  pointer-events: auto;
+}
+.marcador__pausa {
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  color: var(--tinta-2);
+  background: var(--sup-2);
+  border: 1px solid var(--borde);
+  -webkit-backdrop-filter: var(--desenfoque);
+  backdrop-filter: var(--desenfoque);
+  transition:
+    background var(--rapido) ease,
+    color var(--rapido) ease;
+}
+.marcador__pausa:hover {
+  background: var(--sup-3);
+  color: var(--tinta);
+}
+.marcador__centro {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.7rem;
+  min-width: 0;
+  pointer-events: none;
+}
+.marcador__puntos {
+  font-size: 1.7rem;
+  font-weight: 780;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.marcador__racha {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.55rem 0.2rem 0.4rem;
+  border-radius: var(--r-pastilla);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #ffb454;
+  background: rgba(255, 160, 60, 0.13);
+  border: 1px solid rgba(255, 160, 60, 0.3);
+  align-self: center;
+}
+.marcador__derecha {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  pointer-events: none;
+}
+.marcador__nivel {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.25rem 0.65rem;
+  border-radius: var(--r-pastilla);
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--area);
+  background: color-mix(in srgb, var(--area) 13%, transparent);
+  border: 1px solid color-mix(in srgb, var(--area) 35%, transparent);
+  white-space: nowrap;
+}
+.marcador__tiempo {
+  min-width: 2.9rem;
+  text-align: right;
+  font-size: 1.05rem;
+  font-weight: 650;
+  color: var(--tinta-2);
+}
+.marcador__tiempo[data-apuro='si'] {
+  color: var(--aviso);
+}
+.marcador__barra {
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0;
+  height: 0.2rem;
+  border-radius: 999px;
+  background: var(--sup-3);
+  overflow: hidden;
+}
+.marcador__relleno {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--area);
+  transform-origin: left center;
+  will-change: transform;
+}
+.marcador__fps {
+  position: absolute;
+  right: 0.8rem;
+  top: 100%;
+  margin-top: 0.3rem;
+  font-size: 0.7rem;
+  color: var(--tinta-3);
+}
+
+/* ───────────── Tablero (solo marca el hueco; el dibujo va en el lienzo) ───────────── */
+.partida__tablero {
+  position: relative;
+  min-height: 0;
+  pointer-events: none;
+}
+
+/* ───────────── Capas sobre el tablero ───────────── */
+.capa {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--seg-arriba) + 1rem) calc(var(--seg-der) + 1rem) calc(var(--seg-abajo) + 1rem)
+    calc(var(--seg-izq) + 1rem);
+}
+.capa--paso {
+  pointer-events: none;
+}
+.capa--velo {
+  background: rgba(4, 5, 10, 0.82);
+  -webkit-backdrop-filter: blur(26px);
+  backdrop-filter: blur(26px);
+}
+
+.ficha {
+  width: min(30rem, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  display: grid;
+  gap: 1.1rem;
+  padding: 1.6rem 1.5rem 1.4rem;
+  border-radius: var(--r-4);
+  border: 1px solid var(--borde-2);
+  background: linear-gradient(180deg, rgba(28, 33, 52, 0.94), rgba(16, 19, 31, 0.96));
+  box-shadow: var(--sombra-2);
+  -webkit-backdrop-filter: var(--desenfoque);
+  backdrop-filter: var(--desenfoque);
+  touch-action: pan-y;
+}
+.ficha__titulo {
+  font-size: 1.75rem;
+}
+.ficha__lema {
+  color: var(--tinta-2);
+  font-size: 1.02rem;
+  margin-top: 0.3rem;
+}
+.ficha__pasos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+  counter-reset: paso;
+}
+.ficha__pasos li {
+  counter-increment: paso;
+  display: grid;
+  grid-template-columns: 1.75rem 1fr;
+  gap: 0.7rem;
+  align-items: start;
+  font-size: 1rem;
+}
+.ficha__pasos li::before {
+  content: counter(paso);
+  display: grid;
+  place-items: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  border-radius: 50%;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--area);
+  background: color-mix(in srgb, var(--area) 15%, transparent);
+  border: 1px solid color-mix(in srgb, var(--area) 40%, transparent);
+}
+.ficha__nota {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  font-size: 0.88rem;
+  color: var(--tinta-2);
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--r-2);
+  background: var(--sup);
+  border: 1px solid var(--borde);
+}
+.ficha__acciones {
+  display: grid;
+  gap: 0.5rem;
+}
+.ficha__sonido {
+  display: grid;
+  gap: 0.1rem;
+  padding-top: 0.3rem;
+  border-top: 1px solid var(--borde);
+}
+
+/* Cuenta atrás */
+.cuenta {
+  display: grid;
+  justify-items: center;
+  gap: 1.2rem;
+  text-align: center;
+}
+.cuenta__numero {
+  font-size: clamp(5rem, 22vmin, 12rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  color: #fff;
+  text-shadow: 0 0 2.5rem color-mix(in srgb, var(--area) 75%, transparent);
+}
+.cuenta__recordatorio {
+  max-width: 26rem;
+  color: var(--tinta-2);
+  font-size: 1.05rem;
+  font-weight: 500;
+}
+
+/* Carteles */
+.cartel {
+  position: absolute;
+  left: 50%;
+  top: 0.6rem;
+  z-index: 2;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  max-width: calc(100% - 1.5rem);
+  padding: 0.4rem 0.95rem;
+  border-radius: var(--r-pastilla);
+  border: 1px solid color-mix(in srgb, var(--area) 45%, transparent);
+  background: rgba(14, 17, 28, 0.86);
+  -webkit-backdrop-filter: var(--desenfoque);
+  backdrop-filter: var(--desenfoque);
+  font-weight: 650;
+  font-size: 0.98rem;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.cartel--practica {
+  pointer-events: auto;
+  padding-right: 0.35rem;
+  color: var(--tinta);
+}
+.cartel__puntos {
+  display: inline-flex;
+  gap: 0.3rem;
+}
+.cartel__punto {
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 50%;
+  background: var(--sup-3);
+  transition: background var(--medio) ease;
+}
+.cartel__punto[data-hecho='si'] {
+  background: var(--ok);
+}
+.cartel__saltar {
+  min-height: 2.1rem;
+  padding: 0 0.8rem;
+  border-radius: var(--r-pastilla);
+  color: var(--tinta-2);
+  font-size: 0.85rem;
+  font-weight: 600;
+  background: var(--sup-2);
+}
+.cartel__saltar:hover {
+  color: var(--tinta);
+  background: var(--sup-3);
+}
+
+.aviso-juego {
+  position: absolute;
+  left: 50%;
+  top: 22%;
+  z-index: 2;
+  padding: 0.5rem 1.1rem;
+  border-radius: var(--r-pastilla);
+  background: rgba(14, 17, 28, 0.9);
+  border: 1px solid color-mix(in srgb, var(--aviso) 50%, transparent);
+  color: var(--aviso);
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.final {
+  font-size: clamp(2.6rem, 11vmin, 6rem);
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  text-align: center;
+  color: #fff;
+  text-shadow: 0 0 3rem color-mix(in srgb, var(--area) 80%, transparent);
+}
+
+/* Pausa */
+.pausa__titulo {
+  font-size: 1.6rem;
+  text-align: center;
+}
+.pausa__sub {
+  text-align: center;
+  color: var(--tinta-3);
+  font-size: 0.9rem;
+  margin-top: 0.25rem;
+}

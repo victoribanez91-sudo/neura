@@ -1,0 +1,299 @@
+/*
+ * Sistema de diseño de Neura: variables, tipografía fluida y estilos base.
+ *
+ * Escala: todo se mide en rem y el tamaño raíz crece con la pantalla (vmin), de modo que la
+ * interfaz se ve igual de proporcionada en un iPhone (390 px), en 1080p y en 4K.
+ *   390 px  → 16 px      1080p → 16 px      1440p → 19 px      4K → 26 px
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Superficies */
+  --fondo: #06070c;
+  --fondo-2: #0a0c14;
+  --fondo-3: #10131e;
+  --sup: rgba(255, 255, 255, 0.045);
+  --sup-2: rgba(255, 255, 255, 0.075);
+  --sup-3: rgba(255, 255, 255, 0.12);
+  --solido: #131726;
+  --borde: rgba(255, 255, 255, 0.09);
+  --borde-2: rgba(255, 255, 255, 0.17);
+  --velo: rgba(4, 5, 10, 0.72);
+
+  /* Texto */
+  --tinta: #f3f5fb;
+  --tinta-2: #b6bdd0;
+  --tinta-3: #7f889e;
+  --sobre-acento: #0a0c14;
+
+  /* Marca y estados */
+  --acento: #8b9cff;
+  --acento-2: #5eead4;
+  --acento-suave: rgba(139, 156, 255, 0.16);
+  --ok: #4ade80;
+  --mal: #ff6b6b;
+  --aviso: #fbbf24;
+  /* Racha de días (la llama): ámbar, con su versión de contraste suficiente en claro. */
+  --racha: #ffb454;
+  --degradado: linear-gradient(135deg, #8b9cff 0%, #a78bfa 45%, #5eead4 100%);
+
+  /* Áreas cognitivas (color de identidad) */
+  --memoria: #a78bfa;
+  --atencion: #22d3ee;
+  --velocidad: #fbbf24;
+  --reflejos: #ff6b57;
+  --flexibilidad: #34d399;
+  --razonamiento: #60a5fa;
+  --calculo: #a3e635;
+  --lenguaje: #f472b6;
+  /* Color del contexto actual (un juego o un área lo cambian con style="--area: …"). */
+  --area: var(--acento);
+
+  /*
+   * Colores de las gráficas. No se eligen a ojo: están comprobados (banda de luminosidad,
+   * separación para daltonismo y contraste con la superficie) sobre el fondo real de las
+   * tarjetas, en oscuro y en claro. El orden de las series es fijo.
+   */
+  --viz-1: #338ced;
+  --viz-2: #e76624;
+  --viz-3: #00a888;
+  --viz-gris: #6b7389;
+  --viz-rejilla: #252a3b;
+  --viz-eje: #3a4157;
+  --viz-mas: #338ced;
+  --viz-menos: #eb6263;
+  --viz-superficie: #11131f;
+  /* Mapa de calor: un solo tono; más actividad = más claro (en claro, al revés). */
+  --calor-0: #1c2030;
+  --calor-1: #1757ac;
+  --calor-2: #2370cd;
+  --calor-3: #338ced;
+  --calor-4: #84b9f3;
+
+  /* Forma */
+  --r-1: 0.5rem;
+  --r-2: 0.875rem;
+  --r-3: 1.25rem;
+  --r-4: 1.75rem;
+  --r-pastilla: 999px;
+  --sombra-1: 0 0.25rem 1rem rgba(0, 0, 0, 0.28);
+  --sombra-2: 0 1rem 3rem rgba(0, 0, 0, 0.45);
+  --desenfoque: blur(22px) saturate(1.25);
+
+  /* Ritmo */
+  --e-1: 0.25rem;
+  --e-2: 0.5rem;
+  --e-3: 0.75rem;
+  --e-4: 1rem;
+  --e-5: 1.5rem;
+  --e-6: 2rem;
+  --e-7: 3rem;
+
+  /* Movimiento */
+  --muelle: cubic-bezier(0.22, 1, 0.36, 1);
+  --rapido: 140ms;
+  --medio: 260ms;
+
+  /* Zonas seguras (muesca e indicador de inicio del iPhone) */
+  --seg-arriba: env(safe-area-inset-top, 0px);
+  --seg-abajo: env(safe-area-inset-bottom, 0px);
+  --seg-izq: env(safe-area-inset-left, 0px);
+  --seg-der: env(safe-area-inset-right, 0px);
+
+  --fuente: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Tema claro: mismas variables, otros valores. El tablero de juego sigue siendo oscuro. */
+:root[data-tema='claro'] {
+  color-scheme: light;
+  --fondo: #f4f5fa;
+  --fondo-2: #eceef6;
+  --fondo-3: #e3e6f0;
+  --sup: rgba(255, 255, 255, 0.78);
+  --sup-2: rgba(255, 255, 255, 0.95);
+  --sup-3: rgba(20, 26, 48, 0.08);
+  --solido: #ffffff;
+  --borde: rgba(20, 26, 48, 0.1);
+  --borde-2: rgba(20, 26, 48, 0.2);
+  --velo: rgba(236, 238, 246, 0.8);
+  --tinta: #121526;
+  --tinta-2: #454c63;
+  --tinta-3: #6b7289;
+  --sobre-acento: #ffffff;
+  --acento: #4f5bd5;
+  --acento-2: #0d9488;
+  --acento-suave: rgba(79, 91, 213, 0.12);
+  --ok: #15803d;
+  --mal: #c81e1e;
+  --aviso: #a16207;
+  --racha: #b45309;
+  --degradado: linear-gradient(135deg, #4f5bd5 0%, #7c3aed 45%, #0d9488 100%);
+  --memoria: #7c3aed;
+  --atencion: #0891b2;
+  --velocidad: #b45309;
+  --reflejos: #dc2626;
+  --flexibilidad: #047857;
+  --razonamiento: #1d4ed8;
+  --calculo: #4d7c0f;
+  --lenguaje: #be185d;
+  --viz-1: #257de0;
+  --viz-2: #f47230;
+  --viz-3: #00b894;
+  --viz-gris: #7f8699;
+  --viz-rejilla: #e4e7f0;
+  --viz-eje: #c3c8d6;
+  --viz-mas: #257de0;
+  --viz-menos: #ec4647;
+  --viz-superficie: #fbfbfe;
+  --calor-0: #e6e8f0;
+  --calor-1: #6aabf1;
+  --calor-2: #338ced;
+  --calor-3: #1b64be;
+  --calor-4: #0e3d7e;
+  --sombra-1: 0 0.25rem 1rem rgba(30, 40, 90, 0.08);
+  --sombra-2: 0 1rem 3rem rgba(30, 40, 90, 0.16);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: clamp(16px, calc(6.3px + 0.9vmin), 30px);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  height: 100%;
+  background: var(--fondo);
+}
+
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--fondo);
+  color: var(--tinta);
+  font-family: var(--fuente);
+  font-size: 1rem;
+  line-height: 1.45;
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  /* Sin rebote ni selección accidental: se comporta como una app, no como una página. */
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#raiz {
+  height: 100%;
+  isolation: isolate;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+h1,
+h2,
+h3 {
+  letter-spacing: -0.022em;
+  line-height: 1.15;
+  font-weight: 750;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+a {
+  color: var(--acento);
+}
+
+svg {
+  display: block;
+}
+
+/* Foco visible solo con teclado. */
+:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 0.14rem solid var(--acento);
+  outline-offset: 0.16rem;
+  border-radius: var(--r-1);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum', 'cv11', 'ss01';
+}
+
+.oculto-visual {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Barras de desplazamiento discretas (PC). */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sup-3) transparent;
+}
+::-webkit-scrollbar {
+  width: 0.55rem;
+  height: 0.55rem;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--sup-3);
+  border-radius: 999px;
+}
+
+/* Reducir movimiento: se respetan el ajuste del sistema y el de la app. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-movimiento='completo']) *,
+  :root:not([data-movimiento='completo']) *::before,
+  :root:not([data-movimiento='completo']) *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+:root[data-movimiento='reducido'] *,
+:root[data-movimiento='reducido'] *::before,
+:root[data-movimiento='reducido'] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}

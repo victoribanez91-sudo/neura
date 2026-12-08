@@ -1,0 +1,387 @@
+/* Componentes básicos: botones, tarjetas, pastillas, controles. */
+
+/* ───────────── Botón ───────────── */
+.boton {
+  --b-fondo: var(--sup-2);
+  --b-tinta: var(--tinta);
+  --b-borde: var(--borde-2);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-height: 2.75rem; /* 44 pt como mínimo */
+  padding: 0.6rem 1.15rem;
+  border-radius: var(--r-pastilla);
+  border: 1px solid var(--b-borde);
+  background: var(--b-fondo);
+  color: var(--b-tinta);
+  font-weight: 650;
+  font-size: 1rem;
+  letter-spacing: -0.005em;
+  line-height: 1.1;
+  white-space: nowrap;
+  transition:
+    background var(--rapido) ease,
+    border-color var(--rapido) ease,
+    box-shadow var(--medio) ease,
+    filter var(--rapido) ease;
+  -webkit-backdrop-filter: var(--desenfoque);
+  backdrop-filter: var(--desenfoque);
+}
+.boton:hover:not(:disabled) {
+  --b-fondo: var(--sup-3);
+}
+.boton:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.boton--primario {
+  --b-tinta: var(--sobre-acento);
+  --b-borde: transparent;
+  background: var(--degradado);
+  box-shadow:
+    0 0.5rem 1.6rem -0.5rem color-mix(in srgb, var(--acento) 70%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.boton--primario:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.boton--area {
+  --b-tinta: var(--sobre-acento);
+  --b-borde: transparent;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--area) 88%, white), var(--area));
+  box-shadow:
+    0 0.5rem 1.6rem -0.5rem color-mix(in srgb, var(--area) 70%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.boton--area:hover:not(:disabled) {
+  filter: brightness(1.08);
+}
+.boton--fantasma {
+  --b-fondo: transparent;
+  --b-borde: transparent;
+  --b-tinta: var(--tinta-2);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+.boton--fantasma:hover:not(:disabled) {
+  --b-fondo: var(--sup-2);
+  --b-tinta: var(--tinta);
+}
+.boton--peligro {
+  --b-tinta: var(--mal);
+  --b-borde: color-mix(in srgb, var(--mal) 45%, transparent);
+  --b-fondo: color-mix(in srgb, var(--mal) 10%, transparent);
+}
+.boton--g {
+  min-height: 3.4rem;
+  padding: 0.85rem 1.7rem;
+  font-size: 1.1rem;
+}
+.boton--p {
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.9rem;
+}
+.boton--ancho {
+  display: flex;
+  width: 100%;
+  /* Un botón a todo el ancho no debe ensanchar a su contenedor: si el rótulo no cabe en una
+     pantalla estrecha, se parte en dos líneas en vez de salirse. */
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+}
+.boton--icono {
+  width: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0;
+}
+.boton__atajo {
+  margin-left: 0.2em;
+  padding: 0.1em 0.45em;
+  border-radius: 0.4em;
+  border: 1px solid color-mix(in srgb, currentColor 35%, transparent);
+  font-size: 0.72em;
+  font-weight: 600;
+  opacity: 0.8;
+}
+/* Los atajos de teclado solo se enseñan donde hay teclado. */
+@media (pointer: coarse) {
+  .boton__atajo {
+    display: none;
+  }
+}
+
+/* ───────────── Tarjeta ───────────── */
+.tarjeta {
+  position: relative;
+  border-radius: var(--r-3);
+  border: 1px solid var(--borde);
+  background: var(--sup);
+  -webkit-backdrop-filter: var(--desenfoque);
+  backdrop-filter: var(--desenfoque);
+  box-shadow: var(--sombra-1);
+  padding: var(--e-5);
+}
+.tarjeta--pulsable {
+  display: block;
+  width: 100%;
+  text-align: left;
+  transition:
+    background var(--rapido) ease,
+    border-color var(--rapido) ease,
+    transform var(--medio) var(--muelle);
+}
+.tarjeta--pulsable:hover {
+  background: var(--sup-2);
+  border-color: var(--borde-2);
+}
+
+/* ───────────── Pastilla ───────────── */
+.pastilla {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.28em 0.75em;
+  border-radius: var(--r-pastilla);
+  border: 1px solid var(--borde);
+  background: var(--sup-2);
+  color: var(--tinta-2);
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+.pastilla--area {
+  color: var(--area);
+  border-color: color-mix(in srgb, var(--area) 40%, transparent);
+  background: color-mix(in srgb, var(--area) 12%, transparent);
+}
+
+/* ───────────── Deslizador ───────────── */
+.deslizador {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--e-3);
+  min-height: 2.75rem;
+}
+.deslizador__etiqueta {
+  font-size: 0.9rem;
+  color: var(--tinta-2);
+  font-weight: 550;
+  min-width: 5.2rem;
+}
+.deslizador__valor {
+  min-width: 2.6rem;
+  text-align: right;
+  font-size: 0.85rem;
+  color: var(--tinta-3);
+}
+.deslizador input[type='range'] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2.75rem;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.deslizador input[type='range']::-webkit-slider-runnable-track {
+  height: 0.4rem;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--color-deslizador, var(--acento)) var(--lleno, 50%),
+    var(--sup-3) var(--lleno, 50%)
+  );
+}
+.deslizador input[type='range']::-moz-range-track {
+  height: 0.4rem;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--color-deslizador, var(--acento)) var(--lleno, 50%),
+    var(--sup-3) var(--lleno, 50%)
+  );
+}
+.deslizador input[type='range']::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 1.35rem;
+  height: 1.35rem;
+  margin-top: -0.475rem;
+  border-radius: 50%;
+  background: #fff;
+  border: 0;
+  box-shadow: 0 0.15rem 0.6rem rgba(0, 0, 0, 0.45);
+  transition: transform var(--rapido) var(--muelle);
+}
+.deslizador input[type='range']::-moz-range-thumb {
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 50%;
+  background: #fff;
+  border: 0;
+  box-shadow: 0 0.15rem 0.6rem rgba(0, 0, 0, 0.45);
+}
+.deslizador input[type='range']:active::-webkit-slider-thumb {
+  transform: scale(1.18);
+}
+
+/* ───────────── Interruptor ───────────── */
+.interruptor {
+  position: relative;
+  flex: none;
+  width: 3.1rem;
+  height: 1.85rem;
+  border-radius: 999px;
+  background: var(--sup-3);
+  border: 1px solid var(--borde-2);
+  transition: background var(--medio) ease;
+}
+.interruptor::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0.18rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0.1rem 0.4rem rgba(0, 0, 0, 0.4);
+  transform: translateY(-50%);
+  transition: transform var(--medio) var(--muelle);
+}
+.interruptor[aria-checked='true'] {
+  background: var(--acento);
+  border-color: transparent;
+}
+.interruptor[aria-checked='true']::after {
+  transform: translate(1.25rem, -50%);
+}
+
+/* ───────────── Segmentos ───────────── */
+.segmentos {
+  display: inline-flex;
+  padding: 0.2rem;
+  gap: 0.15rem;
+  border-radius: var(--r-pastilla);
+  background: var(--sup-2);
+  border: 1px solid var(--borde);
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.segmentos::-webkit-scrollbar {
+  display: none;
+}
+.segmentos__opcion {
+  position: relative;
+  min-height: 2.35rem;
+  padding: 0.35rem 0.95rem;
+  border-radius: var(--r-pastilla);
+  color: var(--tinta-2);
+  font-weight: 600;
+  font-size: 0.9rem;
+  white-space: nowrap;
+  transition: color var(--rapido) ease;
+}
+.segmentos__opcion[aria-pressed='true'] {
+  color: var(--sobre-acento);
+}
+/* En un móvil las opciones van más juntas: tres o cuatro deben caber sin desplazar. */
+@media (max-width: 430px) {
+  .segmentos__opcion {
+    padding-inline: 0.6rem;
+  }
+}
+.segmentos__fondo {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-pastilla);
+  background: var(--area);
+  z-index: 0;
+}
+.segmentos__texto {
+  position: relative;
+  z-index: 1;
+}
+
+/* ───────────── Estrellas ───────────── */
+.estrellas {
+  display: inline-flex;
+  gap: 0.12em;
+  color: var(--aviso);
+}
+.estrellas__vacia {
+  color: var(--sup-3);
+}
+
+/* ───────────── Diálogo ───────────── */
+.dialogo {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding: calc(var(--seg-arriba) + 1rem) calc(var(--seg-der) + 1rem) calc(var(--seg-abajo) + 1rem)
+    calc(var(--seg-izq) + 1rem);
+  background: var(--velo);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.dialogo__caja {
+  width: min(32rem, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  border-radius: var(--r-4);
+  border: 1px solid var(--borde-2);
+  background: var(--solido);
+  box-shadow: var(--sombra-2);
+  padding: var(--e-5);
+  display: grid;
+  gap: var(--e-4);
+}
+.dialogo__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--e-2);
+  margin-top: var(--e-2);
+}
+
+/* ───────────── Aviso flotante ───────────── */
+.tostadas {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: calc(var(--seg-abajo) + 5.5rem);
+  z-index: 80;
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  pointer-events: none;
+  padding: 0 1rem;
+}
+.tostada {
+  max-width: min(34rem, 100%);
+  padding: 0.7rem 1.1rem;
+  border-radius: var(--r-3);
+  border: 1px solid var(--borde-2);
+  background: var(--solido);
+  box-shadow: var(--sombra-2);
+  font-size: 0.95rem;
+  font-weight: 550;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
