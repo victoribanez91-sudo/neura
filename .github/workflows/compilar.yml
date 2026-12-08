@@ -1,0 +1,109 @@
+# Neura: comprobaciones, PWA y ejecutables de Windows.
+#
+#  - En cada cambio: tipos, pruebas y compilación de la PWA.
+#  - En la rama principal: publica la PWA en GitHub Pages (es la dirección que se abre en el
+#    iPhone para instalarla en la pantalla de inicio).
+#  - En cada etiqueta «v*» (p. ej. v1.0): compila el .exe portable y los instaladores y los
+#    adjunta a una publicación (release) de GitHub.
+#
+# Para Pages hay que activar una vez «Settings → Pages → Source: GitHub Actions» en el repositorio.
+
+name: Compilar
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  comprobar:
+    name: Tipos, pruebas y PWA
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Instalar dependencias
+        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: Comprobar tipos
+        run: npm run typecheck
+      - name: Pruebas
+        run: npm test
+      - name: Compilar la PWA
+        run: npm run build
+      - name: Guardar la PWA
+        uses: actions/upload-artifact@v4
+        with:
+          name: neura-pwa
+          path: dist
+          if-no-files-found: error
+      - name: Preparar para Pages
+        if: github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+
+  publicar-pwa:
+    name: Publicar la PWA (GitHub Pages)
+    needs: comprobar
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - id: despliegue
+        uses: actions/deploy-pages@v4
+
+  windows:
+    name: Ejecutables de Windows
+    needs: comprobar
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+      - name: Instalar dependencias
+        shell: bash
+        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+      - name: Compilar el .exe portable y los instaladores
+        run: npm run exe
+      - name: Guardar los ejecutables
+        uses: actions/upload-artifact@v4
+        with:
+          name: neura-windows
+          path: entregables
+          if-no-files-found: error
+
+  publicacion:
+    name: Publicación (solo etiquetas)
+    needs: windows
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: neura-windows
+          path: entregables
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: Neura ${{ github.ref_name }}
+          files: entregables/*
+          generate_release_notes: true
