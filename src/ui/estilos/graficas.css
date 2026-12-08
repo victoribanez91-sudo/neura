@@ -1,0 +1,483 @@
+/* Gráficas y panel de progreso. Los colores salen de las variables --viz-* y --calor-* (base.css). */
+
+.grafica {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+.grafica svg {
+  display: block;
+  overflow: visible;
+}
+.grafica svg:focus-visible {
+  outline: 0.14rem solid var(--acento);
+  outline-offset: 0.2rem;
+  border-radius: var(--r-1);
+}
+
+/* Pista (dato bajo el puntero o el foco): el valor manda, el nombre acompaña. */
+.grafica__pista {
+  position: absolute;
+  z-index: 5;
+  transform: translate(-50%, calc(-100% - 0.6rem));
+  padding: 0.4rem 0.65rem;
+  border-radius: 0.6rem;
+  border: 1px solid var(--borde-2);
+  background: var(--solido);
+  box-shadow: var(--sombra-1);
+  color: var(--tinta-2);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.grafica__pista strong {
+  color: var(--tinta);
+  font-weight: 700;
+}
+.grafica__pista-titulo {
+  color: var(--tinta-3);
+  font-size: 0.74rem;
+  margin-bottom: 0.1rem;
+}
+.grafica__pista-linea {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+/* Leyenda: una clave con la forma de la marca y el nombre en tono de texto. */
+.grafica__leyenda {
+  list-style: none;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem 1rem;
+  color: var(--tinta-2);
+  font-size: 0.8rem;
+}
+.grafica__leyenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.grafica__clave {
+  flex: none;
+  display: inline-block;
+  width: 0.9rem;
+  height: 0.16rem;
+  border-radius: 999px;
+}
+.grafica__clave--caja {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 0.15rem;
+}
+
+/* Tabla de datos (gemela accesible de cada gráfica). */
+.grafica__tabla {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--tinta-3);
+}
+.grafica__tabla summary {
+  cursor: pointer;
+  width: fit-content;
+  padding: 0.3rem 0;
+  min-height: 2rem;
+  display: flex;
+  align-items: center;
+  user-select: none;
+}
+.grafica__tabla summary:hover {
+  color: var(--tinta-2);
+}
+.grafica__tabla-caja {
+  max-height: 14rem;
+  overflow: auto;
+  border: 1px solid var(--borde);
+  border-radius: var(--r-1);
+}
+.grafica__tabla table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  color: var(--tinta-2);
+}
+.grafica__tabla th,
+.grafica__tabla td {
+  padding: 0.3rem 0.6rem;
+  text-align: left;
+  border-bottom: 1px solid var(--borde);
+}
+.grafica__tabla th {
+  position: sticky;
+  top: 0;
+  background: var(--solido);
+  color: var(--tinta-3);
+  font-weight: 600;
+}
+
+/* ───────────── Mapa de calor ───────────── */
+.calor {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.4rem;
+  align-items: end;
+}
+.calor__dias {
+  display: grid;
+  grid-template-rows: repeat(7, 1fr);
+  gap: 2px;
+  font-size: 0.62rem;
+  color: var(--tinta-3);
+  align-self: stretch;
+  padding-top: 1.1rem;
+}
+.calor__dias span {
+  display: grid;
+  align-items: center;
+}
+.calor__meses {
+  display: grid;
+  grid-template-columns: repeat(var(--semanas), minmax(0, 1fr));
+  gap: 2px;
+  height: 1rem;
+  font-size: 0.66rem;
+  color: var(--tinta-3);
+  margin-bottom: 0.1rem;
+}
+.calor__meses span {
+  white-space: nowrap;
+  overflow: visible;
+}
+.calor__rejilla {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 1fr);
+  grid-template-columns: repeat(var(--semanas), minmax(0, 1fr));
+  /* El hueco de 2 px en el color de la superficie es lo que separa las celdas. */
+  gap: 2px;
+}
+.calor__celda {
+  aspect-ratio: 1 / 1;
+  min-width: 0;
+  border-radius: 22%;
+  background: var(--calor-0);
+}
+.calor__celda[data-nivel='1'] {
+  background: var(--calor-1);
+}
+.calor__celda[data-nivel='2'] {
+  background: var(--calor-2);
+}
+.calor__celda[data-nivel='3'] {
+  background: var(--calor-3);
+}
+.calor__celda[data-nivel='4'] {
+  background: var(--calor-4);
+}
+.calor__celda[data-nivel='futuro'] {
+  background: transparent;
+}
+.calor__celda:hover:not([data-nivel='futuro']),
+.calor__celda:focus-visible {
+  outline: 2px solid var(--tinta-2);
+  outline-offset: 1px;
+}
+.calor__escala {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 3px;
+  margin-top: 0.55rem;
+  font-size: 0.7rem;
+  color: var(--tinta-3);
+}
+.calor__celda--muestra {
+  width: 0.7rem;
+  flex: none;
+}
+.calor__escala .calor__celda--muestra:first-of-type {
+  margin-left: 0.3rem;
+}
+.calor__escala .calor__celda--muestra:last-of-type {
+  margin-right: 0.3rem;
+}
+
+/* ───────────── Barras divergentes ───────────── */
+.divergente {
+  display: grid;
+  gap: 0.55rem;
+}
+.divergente__fila {
+  display: grid;
+  /* La columna del valor es fija (cabe «−10,5 %»): así el eje del cero cae igual en todas las filas. */
+  grid-template-columns: minmax(6.5rem, 0.9fr) minmax(0, 1.4fr) 4.5rem;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 0.88rem;
+}
+.divergente__nombre {
+  display: grid;
+  color: var(--tinta-2);
+  font-weight: 550;
+  min-width: 0;
+}
+.divergente__nota {
+  color: var(--tinta-3);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+.divergente__pista {
+  position: relative;
+  height: 0.875rem;
+}
+.divergente__eje {
+  position: absolute;
+  left: 50%;
+  top: -0.2rem;
+  bottom: -0.2rem;
+  width: 1px;
+  background: var(--viz-eje);
+}
+.divergente__barra {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  min-width: 2px;
+}
+/* Extremo redondeado en el dato y recto en la línea de base. */
+.divergente__barra[data-signo='mas'] {
+  background: var(--viz-mas);
+  border-radius: 0 4px 4px 0;
+}
+.divergente__barra[data-signo='menos'] {
+  background: var(--viz-menos);
+  border-radius: 4px 0 0 4px;
+}
+.divergente__valor {
+  text-align: right;
+  color: var(--tinta);
+  font-weight: 650;
+  white-space: nowrap;
+}
+
+/* ───────────── Lista de medidores ───────────── */
+.medidores {
+  display: grid;
+  gap: 0.15rem;
+}
+.medidores__fila {
+  display: grid;
+  grid-template-columns: 1.9rem minmax(5.6rem, 0.8fr) minmax(0, 1.5fr) 2.8rem 3.3rem;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 2.5rem;
+  padding: 0.2rem 0.3rem;
+  border-radius: var(--r-1);
+  font-size: 0.9rem;
+  text-align: left;
+  width: 100%;
+}
+.medidores__fila--boton:hover {
+  background: var(--sup-2);
+}
+.medidores__icono {
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: 0.55rem;
+  display: grid;
+  place-items: center;
+  color: var(--area);
+  background: color-mix(in srgb, var(--area) 14%, transparent);
+}
+.medidores__nombre {
+  font-weight: 600;
+  color: var(--tinta);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* La pista es un paso más claro del mismo tono que la barra. */
+.medidores__pista {
+  height: 0.5rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--viz-1) 20%, transparent);
+  overflow: hidden;
+}
+.medidores__barra {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--viz-1);
+}
+.medidores__valor {
+  text-align: right;
+  font-weight: 700;
+  color: var(--tinta);
+}
+.medidores__cambio {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.15rem;
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--tinta-3);
+}
+.medidores__cambio[data-signo='mas'] {
+  color: var(--ok);
+}
+.medidores__cambio[data-signo='menos'] {
+  color: var(--aviso);
+}
+
+/* ───────────── Panel de progreso ───────────── */
+.panel {
+  display: grid;
+  gap: var(--e-4);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+}
+.panel > * {
+  grid-column: span 12;
+  min-width: 0;
+}
+@media (min-width: 880px) and (min-aspect-ratio: 1/1) {
+  .panel__mitad {
+    grid-column: span 6;
+  }
+  .panel__tercio {
+    grid-column: span 4;
+  }
+  .panel__dos-tercios {
+    grid-column: span 8;
+  }
+}
+.panel__tarjeta {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+}
+.panel__titulo {
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.panel__subtitulo {
+  color: var(--tinta-3);
+  font-size: 0.84rem;
+  margin-top: 0.15rem;
+}
+.panel__nota {
+  color: var(--tinta-3);
+  font-size: 0.82rem;
+}
+
+/* Cifras: la principal manda; las demás, en fila. Cifras proporcionales (no tabulares). */
+.cifras {
+  display: grid;
+  gap: var(--e-3);
+  /* Móvil: la principal arriba y las otras cuatro en dos filas de dos. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 620px) {
+  /* Tableta: la principal ocupa un bloque de 2 × 2 y las otras cuatro, el otro. */
+  .cifras {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .cifra--principal {
+    grid-row: span 2;
+    align-content: center;
+  }
+}
+@media (min-width: 1180px) {
+  /* Escritorio: todo en una fila. */
+  .cifras {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+  .cifra--principal {
+    grid-row: auto;
+  }
+}
+.cifra {
+  display: grid;
+  gap: 0.15rem;
+  padding: 1rem 1.1rem;
+  border-radius: var(--r-3);
+  border: 1px solid var(--borde);
+  background: var(--sup);
+  -webkit-backdrop-filter: var(--desenfoque);
+  backdrop-filter: var(--desenfoque);
+}
+.cifra__nombre {
+  color: var(--tinta-3);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+.cifra__valor {
+  font-size: 1.9rem;
+  font-weight: 760;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--tinta);
+}
+.cifra__nota {
+  color: var(--tinta-3);
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
+.cifra__nota[data-signo='mas'] {
+  color: var(--ok);
+}
+.cifra__nota[data-signo='menos'] {
+  color: var(--aviso);
+}
+.cifra--principal {
+  grid-column: span 2;
+  padding: 1.2rem 1.3rem;
+  border-color: color-mix(in srgb, var(--acento) 35%, transparent);
+  background:
+    radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--acento) 18%, transparent) 0%, transparent 60%),
+    var(--sup);
+}
+.cifra--principal .cifra__valor {
+  font-size: clamp(3rem, 2.2rem + 3vmin, 4.2rem);
+  font-weight: 800;
+}
+
+/* Fila de control sobre lo que filtra (el selector de juego de la evolución). */
+.panel__filtro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+
+/* Récords */
+.records {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+.records li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 2.6rem;
+  font-size: 0.9rem;
+}
+.records__nombre {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
