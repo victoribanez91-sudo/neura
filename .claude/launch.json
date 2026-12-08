@@ -1,0 +1,37 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "neura-sin-node",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "Invoke-Expression (Get-Content -Raw -Encoding UTF8 'herramientas/servidor.ps1')"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "neura-dev",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User'); npm.cmd run dev"
+      ],
+      "port": 5173,
+      "autoPort": false
+    },
+    {
+      "name": "neura-pwa",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-NoProfile",
+        "-Command",
+        "$env:Path = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User'); npx.cmd vite preview --port 4173 --strictPort"
+      ],
+      "port": 4173,
+      "autoPort": false
+    }
+  ]
+}

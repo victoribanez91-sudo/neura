@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Comprobación de tipos — Neura (sin Node)</title>
+  </head>
+  <body style="background: #0b0d14; color: #d8dbe6; font: 14px/1.5 ui-monospace, Consolas, monospace">
+    <!--
+      Equivalente a `tsc --noEmit` dentro del navegador: carga el compilador de TypeScript y las
+      declaraciones de tipos de las dependencias desde jsDelivr, monta un sistema de archivos
+      virtual con el código del proyecto y muestra los diagnósticos. Solo para verificar sin Node.
+    -->
+    <pre id="salida">Cargando el compilador…</pre>
+    <script src="https://cdn.jsdelivr.net/npm/typescript@5.8.3/lib/typescript.js"></script>
+    <script type="module">
+      const salida = document.getElementById('salida');
+      const lineas = [];
+      const decir = (t) => {
+        lineas.push(t);
+        salida.textContent = lineas.join('\n');
+      };
+
+      const dts = (f) => /\.d\.[mc]?ts$/.test(f) || f === '/package.json';
+      // [paquete, especificador de versión, filtro de archivos]
+      const PAQUETES = [
+        ['typescript', '5.8.3', (f) => /^\/lib\/lib\.[^/]*\.d\.ts$/.test(f)],
+        ['@types/react', '19.1', dts],
+        ['@types/react-dom', '19.1', dts],
+        ['csstype', '3', dts],
+        ['pixi.js', '8.9', (f) => /^\/lib\/.*\.d\.ts$/.test(f) || f === '/package.json'],
+        ['eventemitter3', '5', dts],
+        ['@pixi/colord', '2', dts],
+        ['ismobilejs', '1', dts],
+        ['@types/earcut', '3', dts],
+        ['@types/css-font-loading-module', '0.0', dts],
+        ['@webgpu/types', '0.1', dts],
+        ['framer-motion', '12', (f) => /^\/dist\/.*\.d\.ts$/.test(f) || f === '/package.json'],
+        ['motion-dom', '12', (f) => /^\/dist\/.*\.d\.ts$/.test(f) || f === '/package.json'],
+        ['motion-utils', '12', (f) => /^\/dist\/.*\.d\.ts$/.test(f) || f === '/package.json'],
+        ['dexie', '4.0', (f) => /^\/dist\/.*\.d\.ts$/.test(f) || f === '/package.json'],
+        ['@tauri-apps/api', '2', dts],
+        ['@tauri-apps/plugin-dialog', '2', dts],
+        ['vite', '7', dts],
+        ['qrcode-generator', '1.4', dts],
+        ['jsqr', '1.4', dts],
+        // Los tipos de Node entran en el programa real (tsconfig: "types": ["vite/client", "node"]).
+        ['@types/node', '22', dts],
+        ['undici-types', '6', dts],
+        // Vitest de verdad (las pruebas y `vite.config.ts` se comprueban contra sus tipos reales)
+        // y lo que usa la configuración de Vite. Lo que estos paquetes importan y no está aquí
+        // queda como `any`: no da errores en el proyecto.
+        ['vitest', '3.2', dts],
+        ['@vitest/expect', '3.2', dts],
+        ['@vitest/runner', '3.2', dts],
+        ['@vitest/utils', '3.2', dts],
+        ['@vitest/spy', '3.2', dts],
+        ['@vitest/snapshot', '3.2', dts],
+        ['@vitest/pretty-format', '3.2', dts],
+        ['@vitest/mocker', '3.2', dts],
+        ['vite-node', '3.2', dts],
+        ['@types/chai', '5', dts],
+        ['@types/deep-eql', '4', dts],
+        ['expect-type', '1', dts],
+        ['tinyrainbow', '2', dts],
+        ['tinybench', '2', dts],
+        ['tinyspy', '4', dts],
+        ['@types/estree', '1', dts],
+        ['rollup', '4', dts],
+        ['esbuild', '0.25', dts],
+        ['@vitejs/plugin-react', '4', dts],
+        ['vite-plugin-pwa', '1', dts],
+        ['workbox-build', '7', dts],
+        ['fake-indexeddb', '6', dts],
+      ];
+
+      async function json(url) {
+        const r = await fetch(url);
+        if (!r.ok) throw new Error(`${r.status} ${url}`);
+        return r.json();
+      }
+
+      /** Descarga (o recupera de la caché) los archivos de tipos de un paquete. */
+      async function cargarPaquete(cache, [nombre, especificador, filtro]) {
+        const resuelto = await json(`https://data.jsdelivr.com/v1/packages/npm/${nombre}/resolved?specifier=${encodeURIComponent(especificador)}`);
+        const version = resuelto.version;
+        if (!version) throw new Error(`Sin versión para ${nombre}@${especificador}`);
+        const clave = `https://neura.invalid/tipos/${nombre}@${version}`;
+        const guardado = await cache.match(clave);
+        if (guardado) return { nombre, version, archivos: await guardado.json(), deCache: true };
+        const indice = await json(`https://data.jsdelivr.com/v1/packages/npm/${nombre}@${version}?structure=flat`);
+        const rutas = indice.files.map((f) => f.name).filter(filtro);
+        const archivos = {};
+        let siguiente = 0;
+        async function obrero() {
+          while (siguiente < rutas.length) {
+            const ruta = rutas[siguiente++];
+            const r = await fetch(`https://cdn.jsdelivr.net/npm/${nombre}@${version}${ruta}`);
+            if (!r.ok) throw new Error(`${r.status} ${nombre}${ruta}`);
+            archivos[ruta] = await r.text();
+          }
+        }
+        await Promise.all(Array.from({ length: 24 }, obrero));
+        await cache.put(clave, new Response(JSON.stringify(archivos)));
+        return { nombre, version, archivos, deCache: false };
+      }
+
+      async function principal() {
+        const t0 = performance.now();
+        const fs = new Map();
+        // (Al cambiar el filtro de un paquete hay que cambiar este nombre: la caché va por paquete y versión.)
+        await caches.delete('neura-tipos-v1');
+        const cache = await caches.open('neura-tipos-v2');
+
+        decir('Descargando declaraciones de tipos de las dependencias…');
+        const paquetes = await Promise.all(PAQUETES.map((p) => cargarPaquete(cache, p)));
+        for (const p of paquetes) {
+          const n = Object.keys(p.archivos).length;
+          decir(`  ${p.nombre}@${p.version}: ${n} archivos${p.deCache ? ' (caché)' : ''}`);
+          for (const [ruta, texto] of Object.entries(p.archivos)) fs.set(`/node_modules/${p.nombre}${ruta}`, texto);
+        }
+
+        decir('Leyendo el proyecto…');
+        const filtro = new URLSearchParams(location.search).get('f') || '';
+        // Lo mismo que el "include" de tsconfig.json: src, pruebas y la configuración de Vite.
+        const lista = (await json('/__lista')).filter((r) => /\.(ts|tsx)$/.test(r));
+        lista.push('/vite.config.ts');
+        await Promise.all(
+          lista.map(async (ruta) => {
+            const r = await fetch(`${ruta}?crudo`, { cache: 'no-store' });
+            fs.set(ruta, await r.text());
+          }),
+        );
+        const tsconfig = ts.parseConfigFileTextToJson('/tsconfig.json', await (await fetch('/tsconfig.json?crudo')).text());
+        const convertido = ts.convertCompilerOptionsFromJson(tsconfig.config.compilerOptions, '/');
+        const opciones = convertido.options;
+
+        const carpetas = new Set(['/']);
+        for (const ruta of fs.keys()) {
+          let i = ruta.lastIndexOf('/');
+          while (i > 0) {
+            const c = ruta.slice(0, i);
+            if (carpetas.has(c)) break;
+            carpetas.add(c);
+            i = c.lastIndexOf('/');
+          }
+        }
+        const sinBarra = (d) => (d.length > 1 && d.endsWith('/') ? d.slice(0, -1) : d);
+
+        const anfitrion = {
+          getSourceFile: (nombre, version) => {
+            const texto = fs.get(nombre);
+            return texto === undefined ? undefined : ts.createSourceFile(nombre, texto, version, true);
+          },
+          getDefaultLibFileName: (o) => '/node_modules/typescript/lib/' + ts.getDefaultLibFileName(o),
+          getDefaultLibLocation: () => '/node_modules/typescript/lib',
+          writeFile: () => {},
+          getCurrentDirectory: () => '/',
+          getCanonicalFileName: (f) => f,
+          useCaseSensitiveFileNames: () => true,
+          getNewLine: () => '\n',
+          fileExists: (f) => fs.has(f),
+          readFile: (f) => fs.get(f),
+          directoryExists: (d) => carpetas.has(sinBarra(d)),
+          getDirectories: (d) => {
+            const base = sinBarra(d) === '/' ? '/' : sinBarra(d) + '/';
+            const hijos = new Set();
+            for (const c of carpetas) {
+              if (c.startsWith(base) && c.length > base.length) hijos.add(c.slice(base.length).split('/')[0]);
+            }
+            return [...hijos];
+          },
+          realpath: (f) => f,
+        };
+
+        decir(`Comprobando ${lista.length} archivos…`);
+        await new Promise((r) => setTimeout(r, 30));
+        const programa = ts.createProgram(lista, opciones, anfitrion);
+        const diagnosticos = ts.getPreEmitDiagnostics(programa);
+        const propios = [];
+        const ajenos = [];
+        for (const d of diagnosticos) {
+          const mensaje = ts.flattenDiagnosticMessageText(d.messageText, '\n  ');
+          if (d.file) {
+            const { line, character } = d.file.getLineAndCharacterOfPosition(d.start ?? 0);
+            const texto = `${d.file.fileName}(${line + 1},${character + 1}): TS${d.code} ${mensaje}`;
+            if (d.file.fileName.startsWith('/node_modules/')) ajenos.push(texto);
+            else if (d.file.fileName.includes(filtro)) propios.push(texto);
+          } else {
+            propios.push(`(global) TS${d.code} ${mensaje}`);
+          }
+        }
+        propios.sort();
+        decir('');
+        for (const p of propios) decir(p);
+        decir('');
+        decir(`RESULTADO: ${propios.length} errores en el proyecto (${ajenos.length} en dependencias, ignorados), ${Math.round(performance.now() - t0)} ms`);
+        window.__resultado = { errores: propios.length, texto: lineas.join('\n'), ajenos };
+      }
+
+      principal().catch((e) => {
+        decir('ERROR: ' + (e && e.stack ? e.stack : e));
+        window.__resultado = { error: String(e), texto: lineas.join('\n') };
+      });
+    </script>
+  </body>
+</html>

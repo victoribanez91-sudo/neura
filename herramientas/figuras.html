@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Figuras — Neura (revisión visual)</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        background: #06070c;
+        color: #cfd5e6;
+        font: 13px system-ui, sans-serif;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Solo desarrollo: dibuja todas las figuras del motor con todos sus rellenos para revisarlas a ojo. -->
+    <script src="/herramientas/arranque.js"></script>
+    <script type="module">
+      await window.__neuraListo;
+      const { Application, Graphics, Text } = await import('pixi.js');
+      const { FORMAS, RELLENOS, dibujarFigura, dibujarFlecha, dibujarMarca } = await import('/src/motor/figuras.ts');
+      const { COLORES } = await import('/src/motor/paleta.ts');
+      const app = new Application();
+      await app.init({ width: 1500, height: 760, antialias: true, background: 0x06070c, resolution: 1 });
+      document.body.appendChild(app.canvas);
+      const g = new Graphics();
+      app.stage.addChild(g);
+      const r = 48;
+      FORMAS.forEach((forma, i) => {
+        RELLENOS.forEach((relleno, j) => {
+          const color = j === 0 ? 0xf2f4fa : COLORES[(i + j) % COLORES.length].normal;
+          dibujarFigura(g, forma, 70 + i * 120, 70 + j * 125, r, color, relleno);
+        });
+        dibujarFigura(g, forma, 70 + i * 120, 70 + 4 * 125, r, COLORES[i % 8].seguro, 'solido', 0.5);
+        const t = new Text({ text: forma, style: { fill: 0x9aa3b8, fontSize: 13 } });
+        t.anchor.set(0.5);
+        t.position.set(70 + i * 120, 70 + 4 * 125 + 70);
+        app.stage.addChild(t);
+      });
+      [0, Math.PI / 2, Math.PI, -Math.PI / 2].forEach((a, k) => dibujarFlecha(g, 90 + k * 150, 700, 46, a, 0xf2f4fa));
+      dibujarMarca(g, 'bien', 720, 700, 40, 0x4ade80);
+      dibujarMarca(g, 'mal', 840, 700, 40, 0xff6b6b);
+      window.__listo = true;
+    </script>
+  </body>
+</html>

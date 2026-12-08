@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <title>Pruebas — Neura (sin Node)</title>
+  </head>
+  <body style="background: #0b0d14; color: #d8dbe6; font: 14px/1.5 ui-monospace, Consolas, monospace">
+    <!-- Ejecuta pruebas/**/*.test.ts en el navegador. ?f=texto filtra por nombre de archivo. -->
+    <pre id="salida">Preparando…</pre>
+    <script src="/herramientas/arranque.js"></script>
+    <script>
+      (async () => {
+        const salida = document.getElementById('salida');
+        const lineas = [];
+        const decir = (t) => {
+          lineas.push(t);
+          salida.textContent = lineas.join('\n');
+        };
+        try {
+          await window.__neuraListo;
+          const filtro = new URLSearchParams(location.search).get('f') || '';
+          const todos = await (await fetch('/__lista')).json();
+          const archivos = todos.filter((r) => /^\/pruebas\/.*\.test\.ts$/.test(r) && r.includes(filtro)).sort();
+          const v = await import('vitest');
+          if (todos.includes('/pruebas/preparar.ts')) await import('/pruebas/preparar.ts');
+          let total = 0;
+          let fallos = 0;
+          const inicio = performance.now();
+          for (const archivo of archivos) {
+            v.__archivo(archivo);
+            let errorCarga = null;
+            try {
+              await import(archivo);
+            } catch (e) {
+              errorCarga = e;
+            }
+            const r = await v.__ejecutar();
+            total += r.total;
+            if (errorCarga) {
+              fallos++;
+              decir(`✗ ${archivo}  NO SE PUDO CARGAR: ${errorCarga && errorCarga.stack ? errorCarga.stack : errorCarga}`);
+              continue;
+            }
+            fallos += r.fallos.length;
+            decir(`${r.fallos.length ? '✗' : '✓'} ${archivo}  (${r.total} pruebas${r.fallos.length ? ', ' + r.fallos.length + ' fallos' : ''})`);
+            for (const f of r.fallos) {
+              decir(`    ✗ ${f.nombre}`);
+              const texto = f.error && f.error.stack ? f.error.stack : String(f.error);
+              decir('        ' + texto.split('\n').slice(0, 6).join('\n        '));
+            }
+          }
+          decir('');
+          decir(`RESULTADO: ${archivos.length} archivos, ${total} pruebas, ${fallos} fallos, ${Math.round(performance.now() - inicio)} ms`);
+          window.__resultado = { archivos: archivos.length, total, fallos, texto: lineas.join('\n') };
+        } catch (e) {
+          decir('ERROR DEL BANCO DE PRUEBAS: ' + (e && e.stack ? e.stack : e));
+          window.__resultado = { error: String(e), texto: lineas.join('\n') };
+        }
+      })();
+    </script>
+  </body>
+</html>
